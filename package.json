@@ -5,7 +5,7 @@
   "main": "public/index.html",
   "scripts": {
     "start": "echo 'Static site - open public/index.html'",
-    "build": "echo 'No build required for static site'",
+    "build": "echo 'Static site deployment - copying files'",
     "deploy": "echo 'Deploy to static hosting platform'"
   },
   "repository": {

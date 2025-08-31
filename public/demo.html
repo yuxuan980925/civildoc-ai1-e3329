@@ -6,6 +6,11 @@
     <title>CivilDoc AI - Core Features Demo</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
+        // 访问控制检查
+        if (!sessionStorage.getItem('demoAccess')) {
+            window.location.href = '/auth.html?return=' + encodeURIComponent(window.location.pathname);
+        }
+        
         tailwind.config = {
             theme: {
                 extend: {
@@ -46,6 +51,46 @@
             to { transform: rotate(360deg); }
         }
         
+        /* 水印保护 */
+        .watermark {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.1;
+            background-image: 
+                repeating-linear-gradient(
+                    45deg,
+                    transparent,
+                    transparent 100px,
+                    rgba(59, 130, 246, 0.1) 100px,
+                    rgba(59, 130, 246, 0.1) 200px
+                );
+        }
+        
+        .watermark::before {
+            content: "CivilDoc AI Demo - Confidential";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            font-size: 48px;
+            font-weight: bold;
+            color: rgba(59, 130, 246, 0.15);
+            white-space: nowrap;
+        }
+        
+        /* 防复制保护 */
+        .protected-content {
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+        }
+
         /* Enhanced UX styles */
         .tab-content {
             opacity: 1;
@@ -99,7 +144,10 @@
         }
     </style>
 </head>
-<body class="bg-gray-50 min-h-screen">
+<body class="bg-gray-50 min-h-screen protected-content">
+    <!-- 水印保护层 -->
+    <div class="watermark"></div>
+    
     <!-- Header -->
     <header class="bg-white shadow-sm border-b">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -353,6 +401,36 @@
         let taskRunning = false;
 
         // Initialize the app
+        // 安全防护措施
+        (function() {
+            // 防止开发者工具
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'F12' || 
+                    (e.ctrlKey && e.shiftKey && e.key === 'I') ||
+                    (e.ctrlKey && e.shiftKey && e.key === 'C') ||
+                    (e.ctrlKey && e.key === 'u')) {
+                    e.preventDefault();
+                    alert('🛡️ This demo is protected. Developer tools are disabled.');
+                    return false;
+                }
+            });
+            
+            // 防止右键菜单
+            document.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+                alert('🛡️ Right-click is disabled for security.');
+                return false;
+            });
+            
+            // 访问日志记录
+            const accessInfo = JSON.parse(sessionStorage.getItem('accessInfo') || '{}');
+            console.log('Demo Access Session:', {
+                ...accessInfo,
+                page: 'demo.html',
+                viewTime: new Date().toISOString()
+            });
+        })();
+
         document.addEventListener('DOMContentLoaded', function() {
             console.log('CivilDoc AI Demo - Initializing...');
             loadDocuments();

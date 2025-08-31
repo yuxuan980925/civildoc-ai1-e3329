@@ -21,6 +21,16 @@
   to = "/deploy.html"
   status = 200
 
+[[redirects]]
+  from = "/partner"
+  to = "/partner-demo.html"
+  status = 200
+
+[[redirects]]
+  from = "/partner-demo"
+  to = "/partner-demo.html"
+  status = 200
+
 [[headers]]
   for = "/*"
   [headers.values]

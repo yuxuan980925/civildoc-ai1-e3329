@@ -211,10 +211,10 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 🔗 Links
 
-- **Repository**: [GitHub](https://github.com/yourusername/civildoc-ai)
-- **Documentation**: [Wiki](https://github.com/yourusername/civildoc-ai/wiki)
-- **Issues**: [Bug Reports](https://github.com/yourusername/civildoc-ai/issues)
-- **Discussions**: [Community](https://github.com/yourusername/civildoc-ai/discussions)
+- **Repository**: [GitHub](https://github.com/yuxuan980925/civildoc-ai1)
+- **Documentation**: [Wiki](https://github.com/yuxuan980925/civildoc-ai1/wiki)
+- **Issues**: [Bug Reports](https://github.com/yuxuan980925/civildoc-ai1/issues)
+- **Discussions**: [Community](https://github.com/yuxuan980925/civildoc-ai1/discussions)
 
 ## 🌟 Acknowledgments
 

@@ -1,12 +1,33 @@
 {
   "name": "civildoc-ai-demo",
-  "version": "1.0.0",
-  "description": "CivilDoc AI - AI-Powered Documentation Assistant Demo",
-  "main": "public/index.html",
+  "version": "2.0.0",
+  "description": "CivilDoc AI - AI-Powered Documentation Assistant with File Upload",
+  "main": "pages/index.tsx",
   "scripts": {
-    "start": "echo 'Static site - open public/index.html'",
-    "build": "echo 'Static site deployment - copying files'",
-    "deploy": "echo 'Deploy to static hosting platform'"
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "streamlit": "streamlit run streamlit_app.py",
+    "deploy:vercel": "vercel --prod",
+    "deploy:netlify": "netlify deploy --prod",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "^14.0.0",
+    "react": "^18.0.0",
+    "react-dom": "^18.0.0",
+    "multer": "^1.4.5",
+    "uuid": "^9.0.0",
+    "ws": "^8.14.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/react": "^18.0.0",
+    "@types/react-dom": "^18.0.0",
+    "@types/multer": "^1.4.8",
+    "@types/uuid": "^9.0.0",
+    "@types/ws": "^8.5.0",
+    "typescript": "^5.0.0"
   },
   "repository": {
     "type": "git",
@@ -16,9 +37,14 @@
     "ai",
     "documentation",
     "civil-engineering",
-    "demo",
-    "static-site"
+    "file-upload",
+    "nextjs",
+    "streamlit"
   ],
   "author": "yuxuan980925",
-  "license": "MIT"
+  "license": "MIT",
+  "engines": {
+    "node": ">=16.0.0",
+    "npm": ">=8.0.0"
+  }
 }

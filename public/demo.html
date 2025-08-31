@@ -46,9 +46,24 @@
             animation: spin 1s linear infinite;
         }
         
+        .animate-bounce {
+            animation: bounce 1s infinite;
+        }
+        
         @keyframes spin {
             from { transform: rotate(0deg); }
             to { transform: rotate(360deg); }
+        }
+        
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(-25%);
+                animation-timing-function: cubic-bezier(0.8,0,1,1);
+            }
+            50% {
+                transform: none;
+                animation-timing-function: cubic-bezier(0,0,0.2,1);
+            }
         }
         
         /* 水印保护 */
@@ -498,6 +513,8 @@
         let taskRunning = false;
         let uploadedFiles = [];
         let processingFiles = false;
+        let progressWebSocket = null;
+        let currentJobId = null;
 
         // File Upload Functions
         function showUploadModal() {
@@ -531,39 +548,94 @@
         function handleDragOver(event) {
             event.preventDefault();
             event.stopPropagation();
-            event.currentTarget.classList.add('border-blue-400', 'bg-blue-50');
+            const dropZone = event.currentTarget;
+            dropZone.classList.add('border-blue-400', 'bg-blue-50', 'border-2');
+            dropZone.classList.remove('border-gray-300');
+            
+            // Add animated icon
+            const iconElement = dropZone.querySelector('svg');
+            if (iconElement) {
+                iconElement.classList.add('animate-bounce');
+            }
         }
 
         function handleDragLeave(event) {
             event.preventDefault();
             event.stopPropagation();
-            event.currentTarget.classList.remove('border-blue-400', 'bg-blue-50');
+            
+            // Only remove styles if we're actually leaving the drop zone
+            if (!event.currentTarget.contains(event.relatedTarget)) {
+                const dropZone = event.currentTarget;
+                dropZone.classList.remove('border-blue-400', 'bg-blue-50', 'border-2');
+                dropZone.classList.add('border-gray-300');
+                
+                // Remove animated icon
+                const iconElement = dropZone.querySelector('svg');
+                if (iconElement) {
+                    iconElement.classList.remove('animate-bounce');
+                }
+            }
         }
 
         function handleFileDrop(event) {
             event.preventDefault();
             event.stopPropagation();
-            event.currentTarget.classList.remove('border-blue-400', 'bg-blue-50');
+            const dropZone = event.currentTarget;
+            
+            // Reset visual state
+            dropZone.classList.remove('border-blue-400', 'bg-blue-50', 'border-2');
+            dropZone.classList.add('border-gray-300');
+            
+            // Remove animated icon
+            const iconElement = dropZone.querySelector('svg');
+            if (iconElement) {
+                iconElement.classList.remove('animate-bounce');
+            }
+            
+            // Add drop animation
+            dropZone.classList.add('animate-pulse');
+            setTimeout(() => {
+                dropZone.classList.remove('animate-pulse');
+            }, 500);
             
             const files = Array.from(event.dataTransfer.files);
             processSelectedFiles(files);
         }
 
         function processSelectedFiles(files) {
-            const validFiles = files.filter(file => {
-                const validTypes = ['.pdf', '.doc', '.docx', '.txt', '.csv', '.xlsx'];
+            const validTypes = ['.pdf', '.doc', '.docx', '.txt', '.csv', '.xlsx'];
+            const maxFileSize = 50 * 1024 * 1024; // 50MB limit
+            const validFiles = [];
+            const invalidFiles = [];
+
+            files.forEach(file => {
                 const extension = '.' + file.name.split('.').pop().toLowerCase();
-                return validTypes.includes(extension);
+                
+                if (!validTypes.includes(extension)) {
+                    invalidFiles.push(`${file.name} (Invalid file type)`);
+                } else if (file.size > maxFileSize) {
+                    invalidFiles.push(`${file.name} (File too large - max 50MB)`);
+                } else {
+                    validFiles.push(file);
+                }
             });
 
+            if (invalidFiles.length > 0) {
+                showNotification(`Skipped files: ${invalidFiles.join(', ')}`, 'warning');
+            }
+
             if (validFiles.length === 0) {
-                alert('Please select valid file types: PDF, DOC, DOCX, TXT, CSV, XLSX');
+                showNotification('No valid files to upload. Supported types: PDF, DOC, DOCX, TXT, CSV, XLSX (max 50MB each)', 'error');
                 return;
             }
 
             uploadedFiles = [...uploadedFiles, ...validFiles];
             displayUploadedFiles();
             document.getElementById('process-btn').disabled = false;
+            
+            if (validFiles.length > 0) {
+                showNotification(`${validFiles.length} file(s) ready for processing`, 'success');
+            }
         }
 
         function displayUploadedFiles() {
@@ -641,6 +713,30 @@
         }
 
         function simulateFileProcessing() {
+            if (progressWebSocket && progressWebSocket.readyState === WebSocket.OPEN) {
+                // Use real-time progress tracking
+                startRealTimeProcessing();
+            } else {
+                // Fallback to simulation
+                startSimulatedProcessing();
+            }
+        }
+
+        function startRealTimeProcessing() {
+            // Create a job for file processing
+            currentJobId = `job_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+            
+            // Subscribe to job updates
+            progressWebSocket.send(JSON.stringify({
+                type: 'subscribe_job',
+                data: { jobId: currentJobId }
+            }));
+
+            // Start processing files with real progress tracking
+            processFilesWithProgress();
+        }
+
+        function startSimulatedProcessing() {
             const steps = [
                 'Uploading files...',
                 'Extracting text content...',
@@ -673,6 +769,34 @@
             }
             
             processStep();
+        }
+
+        async function processFilesWithProgress() {
+            try {
+                const formData = new FormData();
+                uploadedFiles.forEach(file => {
+                    formData.append('files', file);
+                });
+
+                const response = await fetch('/api/secure-upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Files uploaded successfully, wait for processing to complete
+                    showNotification(`${uploadedFiles.length} files uploaded successfully!`, 'success');
+                } else {
+                    throw new Error(result.error || 'Upload failed');
+                }
+            } catch (error) {
+                console.error('Upload error:', error);
+                showNotification(`Upload failed: ${error.message}`, 'error');
+                processingFiles = false;
+                document.getElementById('process-btn').disabled = false;
+            }
         }
 
         function addProcessedFilesToDocuments() {
@@ -752,21 +876,164 @@
             }
         }
 
-        function showSuccessNotification(message) {
+        function showNotification(message, type = 'success') {
             const notification = document.createElement('div');
-            notification.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 flex items-center';
+            const colors = {
+                success: 'bg-green-500',
+                error: 'bg-red-500',
+                warning: 'bg-yellow-500',
+                info: 'bg-blue-500'
+            };
+            
+            const icons = {
+                success: '<path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>',
+                error: '<path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>',
+                warning: '<path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>',
+                info: '<path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>'
+            };
+            
+            notification.className = `fixed top-4 right-4 ${colors[type]} text-white px-6 py-3 rounded-lg shadow-lg z-50 flex items-center max-w-md`;
             notification.innerHTML = `
-                <svg class="h-5 w-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                <svg class="h-5 w-5 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                    ${icons[type]}
                 </svg>
-                ${message}
+                <span class="text-sm">${message}</span>
+                <button onclick="this.parentElement.remove()" class="ml-4 text-white hover:text-gray-200">
+                    <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                    </svg>
+                </button>
             `;
             
             document.body.appendChild(notification);
             
+            // Auto-remove after 6 seconds
             setTimeout(() => {
-                notification.remove();
-            }, 5000);
+                if (notification.parentElement) {
+                    notification.remove();
+                }
+            }, 6000);
+        }
+
+        function showSuccessNotification(message) {
+            showNotification(message, 'success');
+        }
+
+        // WebSocket Progress Tracking
+        function initializeProgressWebSocket() {
+            try {
+                // Try to connect to progress WebSocket
+                progressWebSocket = new WebSocket('ws://localhost:3001');
+                
+                progressWebSocket.onopen = function(event) {
+                    console.log('Progress WebSocket connected');
+                    showNotification('Real-time progress tracking enabled', 'info');
+                };
+                
+                progressWebSocket.onmessage = function(event) {
+                    handleProgressMessage(JSON.parse(event.data));
+                };
+                
+                progressWebSocket.onclose = function(event) {
+                    console.log('Progress WebSocket disconnected');
+                    progressWebSocket = null;
+                };
+                
+                progressWebSocket.onerror = function(error) {
+                    console.log('Progress WebSocket error:', error);
+                    progressWebSocket = null;
+                };
+                
+            } catch (error) {
+                console.log('Failed to initialize progress WebSocket:', error);
+                progressWebSocket = null;
+            }
+        }
+
+        function handleProgressMessage(message) {
+            console.log('Progress update:', message);
+            
+            switch (message.type) {
+                case 'job_progress_updated':
+                    updateJobProgress(message.data);
+                    break;
+                    
+                case 'step_updated':
+                    updateStepProgress(message.data.jobId, message.data.step);
+                    break;
+                    
+                case 'job_completed':
+                    handleJobCompleted(message.data);
+                    break;
+                    
+                case 'job_failed':
+                    handleJobFailed(message.data);
+                    break;
+                    
+                case 'connection_established':
+                    console.log('Progress tracking connection established:', message.data.clientId);
+                    break;
+            }
+        }
+
+        function updateJobProgress(job) {
+            if (job.id !== currentJobId) return;
+            
+            const progressBar = document.getElementById('progress-bar');
+            const progressText = document.getElementById('progress-percentage');
+            
+            if (progressBar && progressText) {
+                progressBar.style.width = job.progress + '%';
+                progressText.textContent = job.progress + '%';
+            }
+        }
+
+        function updateStepProgress(jobId, step) {
+            if (jobId !== currentJobId) return;
+            
+            const stepsContainer = document.getElementById('processing-steps');
+            if (stepsContainer) {
+                let statusIcon = '⏳';
+                let statusClass = '';
+                
+                switch (step.status) {
+                    case 'in_progress':
+                        statusIcon = '🔄';
+                        statusClass = 'text-blue-600';
+                        break;
+                    case 'completed':
+                        statusIcon = '✅';
+                        statusClass = 'text-green-600';
+                        break;
+                    case 'failed':
+                        statusIcon = '❌';
+                        statusClass = 'text-red-600';
+                        break;
+                }
+                
+                stepsContainer.innerHTML = `
+                    <div class="${statusClass}">
+                        ${statusIcon} ${step.name}: ${step.description}
+                        ${step.progress > 0 ? `(${step.progress}%)` : ''}
+                    </div>
+                `;
+            }
+        }
+
+        function handleJobCompleted(job) {
+            if (job.id !== currentJobId) return;
+            
+            addProcessedFilesToDocuments();
+            showProcessingComplete();
+            showNotification('File processing completed successfully!', 'success');
+        }
+
+        function handleJobFailed(data) {
+            if (data.job.id !== currentJobId) return;
+            
+            showNotification(`Processing failed: ${data.error}`, 'error');
+            processingFiles = false;
+            document.getElementById('process-btn').disabled = false;
         }
 
         // Initialize the app
@@ -804,6 +1071,7 @@
             console.log('CivilDoc AI Demo - Initializing...');
             loadDocuments();
             loadAgentTasks();
+            initializeProgressWebSocket();
             
             // Add smooth scrolling for anchor links
             document.querySelectorAll('a[href^="#"]').forEach(anchor => {

@@ -1,3 +1,4 @@
+
 import streamlit as st
 import json
 import time
@@ -194,6 +195,8 @@ if 'task_running' not in st.session_state:
     st.session_state.task_running = False
 if 'edit_mode' not in st.session_state:
     st.session_state.edit_mode = False
+if 'uploaded_documents' not in st.session_state:
+    st.session_state.uploaded_documents = []
 
 # Sidebar navigation
 st.sidebar.markdown("## 🏗️ CivilDoc AI")
@@ -284,16 +287,82 @@ elif st.session_state.current_page == 'documents':
     st.markdown("# 📄 Document Management")
     st.markdown("Manage your engineering documents with AI-powered assistance")
     
-    # Add new document button
-    col1, col2 = st.columns([3, 1])
+    # Upload and New Document section
+    col1, col2, col3 = st.columns([2, 1, 1])
     with col2:
+        if st.button("📤 Upload Files", use_container_width=True):
+            st.session_state.show_upload = True
+            st.rerun()
+    with col3:
         if st.button("➕ New Document", use_container_width=True):
             st.success("New document creation feature would open here!")
+    
+    # File Upload Interface
+    if st.session_state.get('show_upload', False):
+        st.markdown("---")
+        st.markdown("### 📤 Upload Documents")
+        
+        # Upload tabs
+        upload_tab1, upload_tab2, upload_tab3 = st.tabs(["📁 Local Files", "☁️ Cloud Import", "🔗 URL Import"])
+        
+        with upload_tab1:
+            uploaded_files = st.file_uploader(
+                "Choose files to upload",
+                type=['pdf', 'doc', 'docx', 'txt', 'csv', 'xlsx'],
+                accept_multiple_files=True,
+                help="Supported formats: PDF, DOC, DOCX, TXT, CSV, XLSX (Max 50MB each)"
+            )
+            
+            if uploaded_files:
+                st.markdown("#### 📋 Files Ready for Processing")
+                for i, file in enumerate(uploaded_files):
+                    col1, col2, col3, col4 = st.columns([3, 1, 1, 1])
+                    with col1:
+                        st.write(f"📄 {file.name}")
+                    with col2:
+                        st.write(f"{file.size/1024:.1f} KB")
+                    with col3:
+                        st.write(file.type.split('/')[-1].upper())
+                    with col4:
+                        if st.button("🗑️", key=f"remove_{i}", help="Remove file"):
+                            st.info("File removal would be implemented here")
+                
+                col1, col2, col3 = st.columns([2, 1, 1])
+                with col2:
+                    if st.button("🚀 Process Files", type="primary", use_container_width=True):
+                        process_uploaded_files(uploaded_files)
+                with col3:
+                    if st.button("❌ Cancel", use_container_width=True):
+                        st.session_state.show_upload = False
+                        st.rerun()
+        
+        with upload_tab2:
+            st.markdown("#### ☁️ Import from Cloud Storage")
+            cloud_options = st.selectbox(
+                "Select cloud provider:",
+                ["Google Drive", "OneDrive", "Dropbox", "Box"]
+            )
+            
+            if st.button("🔗 Connect to " + cloud_options):
+                st.info(f"Cloud import from {cloud_options} would be implemented here")
+                # Simulate adding some cloud files
+                simulate_cloud_import()
+        
+        with upload_tab3:
+            st.markdown("#### 🔗 Import from URL")
+            url_input = st.text_input("Document URL:", placeholder="https://example.com/document.pdf")
+            
+            if st.button("📥 Import from URL"):
+                if url_input:
+                    simulate_url_import(url_input)
+                else:
+                    st.error("Please enter a valid URL")
     
     st.markdown("---")
     
     # Document list
-    for doc in data["documents"]:
+    all_docs = get_all_documents()
+    for doc in all_docs:
         status_class = get_status_class(doc["status"])
         
         with st.container():
@@ -503,6 +572,95 @@ elif st.session_state.current_page == 'ai_tasks':
                 st.session_state.selected_task = None
                 st.session_state.step_progress = 0
                 st.rerun()
+
+# File upload processing functions
+def process_uploaded_files(uploaded_files):
+    """Process uploaded files and add them to the document list"""
+    if not uploaded_files:
+        return
+    
+    progress_bar = st.progress(0)
+    status_text = st.empty()
+    
+    steps = [
+        "Analyzing files...",
+        "Extracting content...", 
+        "Running AI analysis...",
+        "Generating metadata...",
+        "Adding to document library..."
+    ]
+    
+    for i, step in enumerate(steps):
+        status_text.text(step)
+        progress_bar.progress((i + 1) / len(steps))
+        time.sleep(0.8)  # Simulate processing time
+    
+    # Add files to documents
+    for file in uploaded_files:
+        new_doc = {
+            "id": f"doc-uploaded-{int(time.time())}-{len(st.session_state.uploaded_documents)}",
+            "title": file.name.rsplit('.', 1)[0],  # Remove extension
+            "date": datetime.now().strftime("%Y-%m-%d"),
+            "status": "Processing",
+            "preview": f"Uploaded document: {file.name}. AI analysis in progress...",
+            "source": "uploaded",
+            "file_type": file.type.split('/')[-1].upper(),
+            "file_size": f"{file.size/1024:.1f} KB"
+        }
+        st.session_state.uploaded_documents.append(new_doc)
+    
+    status_text.text("✅ Processing complete!")
+    st.success(f"Successfully processed {len(uploaded_files)} file(s)!")
+    
+    # Auto-close upload interface
+    time.sleep(1)
+    st.session_state.show_upload = False
+    st.rerun()
+
+def simulate_cloud_import():
+    """Simulate importing files from cloud storage"""
+    cloud_files = [
+        {"name": "Building Code Analysis 2024.pdf", "size": 2480000},
+        {"name": "Site Survey Report.docx", "size": 1240000}, 
+        {"name": "Material Specifications.xlsx", "size": 890000}
+    ]
+    
+    for file_info in cloud_files:
+        new_doc = {
+            "id": f"doc-cloud-{int(time.time())}-{len(st.session_state.uploaded_documents)}",
+            "title": file_info["name"].rsplit('.', 1)[0],
+            "date": datetime.now().strftime("%Y-%m-%d"),
+            "status": "Imported",
+            "preview": f"Cloud imported document: {file_info['name']}",
+            "source": "cloud",
+            "file_type": file_info["name"].split('.')[-1].upper(),
+            "file_size": f"{file_info['size']/1024:.1f} KB"
+        }
+        st.session_state.uploaded_documents.append(new_doc)
+    
+    st.success(f"Successfully imported {len(cloud_files)} files from cloud storage!")
+
+def simulate_url_import(url):
+    """Simulate importing a document from URL"""
+    filename = f"URL_Import_{int(time.time())}.pdf"
+    new_doc = {
+        "id": f"doc-url-{int(time.time())}",
+        "title": f"Document from {url[:30]}...",
+        "date": datetime.now().strftime("%Y-%m-%d"),
+        "status": "Downloaded",
+        "preview": f"Document imported from URL: {url}",
+        "source": "url",
+        "file_type": "PDF",
+        "file_size": "1.2 MB"
+    }
+    st.session_state.uploaded_documents.append(new_doc)
+    st.success("Document imported from URL successfully!")
+
+def get_all_documents():
+    """Get combined list of mock and uploaded documents"""
+    mock_docs = load_mock_data()["documents"]
+    uploaded_docs = st.session_state.uploaded_documents
+    return mock_docs + uploaded_docs
 
 # Footer
 st.markdown("---")

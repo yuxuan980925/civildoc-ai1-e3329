@@ -1,6 +1,5 @@
 {
   "version": 2,
-  "functions": {},
   "routes": [
     { "src": "^/demo$", "dest": "/public/demo.html" },
     { "src": "^/partner$", "dest": "/public/partner-demo.html" },

@@ -1,27 +1,11 @@
 {
   "version": 2,
   "name": "civildoc-ai",
-  "builds": [
-    {
-      "src": "package.json",
-      "use": "@vercel/node",
-      "config": {
-        "maxLambdaSize": "50mb"
-      }
-    }
-  ],
   "functions": {
     "pages/api/*.ts": {
       "maxDuration": 30
     }
   },
-  "rewrites": [
-    { "source": "/", "destination": "/public/index.html" },
-    { "source": "/demo", "destination": "/public/demo.html" },
-    { "source": "/partner", "destination": "/public/partner-demo.html" },
-    { "source": "/partner-demo", "destination": "/public/partner-demo.html" },
-    { "source": "/deploy", "destination": "/public/deploy.html" }
-  ],
   "headers": [
     {
       "source": "/(.*)",
@@ -44,9 +28,5 @@
         }
       ]
     }
-  ],
-  "env": {
-    "UPLOAD_MAX_SIZE": "52428800",
-    "WEBSOCKET_PORT": "3001"
-  }
+  ]
 }

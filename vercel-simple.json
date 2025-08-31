@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "name": "civildoc-ai",
+  "functions": {
+    "pages/api/*.ts": {
+      "maxDuration": 30
+    }
+  }
+}

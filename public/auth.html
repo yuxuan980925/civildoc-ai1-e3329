@@ -43,17 +43,7 @@
         >
       </div>
       
-      <div>
-        <label for="visitorName" class="block text-sm font-medium text-gray-700 mb-2">
-          Your Name (Optional)
-        </label>
-        <input 
-          type="text" 
-          id="visitorName" 
-          class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-          placeholder="Your name for access log"
-        >
-      </div>
+
       
       <button 
         type="submit" 
@@ -72,26 +62,21 @@
   </div>
 
   <script>
-    // Demo access codes - 已更新为安全访问码
+    // Demo access codes
     const validCodes = [
-      'partner-secure-2024',
-      'civil-confidential-demo',
-      'investor-private-view',
-      'exclusive-presentation'
+      'civil2025'
     ];
     
     document.getElementById('authForm').addEventListener('submit', function(e) {
       e.preventDefault();
       
       const accessCode = document.getElementById('accessCode').value;
-      const visitorName = document.getElementById('visitorName').value;
       const errorDiv = document.getElementById('errorMessage');
       
       if (validCodes.includes(accessCode)) {
         // 记录访问信息
         const accessInfo = {
           code: accessCode,
-          name: visitorName || 'Anonymous',
           timestamp: new Date().toISOString(),
           userAgent: navigator.userAgent
         };

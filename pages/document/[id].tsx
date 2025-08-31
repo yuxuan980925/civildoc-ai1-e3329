@@ -7,7 +7,7 @@ import {
   DocumentTextIcon,
   PencilIcon,
   ShareIcon,
-  DownloadIcon,
+  ArrowDownTrayIcon,
   EyeIcon,
   CalendarIcon,
   TagIcon
@@ -105,7 +105,7 @@ export default function DocumentDetail() {
                   <ShareIcon className="h-5 w-5" />
                 </button>
                 <button className="p-2 rounded-md text-gray-400 hover:text-gray-500">
-                  <DownloadIcon className="h-5 w-5" />
+                  <ArrowDownTrayIcon className="h-5 w-5" />
                 </button>
                 <button
                   onClick={() => setIsEditing(!isEditing)}

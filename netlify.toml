@@ -1,6 +1,10 @@
 [build]
   command = "echo 'Static site deployment - no build required'"
   publish = "public"
+  ignore = "exit 0"
+
+[build.environment]
+  NODE_VERSION = "16"
 
 [[redirects]]
   from = "/"

@@ -39,7 +39,7 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
     res.status(500).json({
       status: 'error',
       timestamp: new Date().toISOString(),
-      error: error.message || 'Health check failed'
+      error: error instanceof Error ? error.message : 'Health check failed'
     });
   }
 }
@@ -65,7 +65,7 @@ function checkFilesystem() {
   } catch (error) {
     return {
       status: 'error',
-      message: `Filesystem error: ${error.message}`
+      message: `Filesystem error: ${error instanceof Error ? error.message : 'Unknown error'}`
     };
   }
 }
@@ -95,7 +95,7 @@ function checkApiEndpoints() {
   } catch (error) {
     return {
       status: 'error',
-      message: `API check error: ${error.message}`
+      message: `API check error: ${error instanceof Error ? error.message : 'Unknown error'}`
     };
   }
 }
@@ -120,7 +120,7 @@ function checkUploadDirectories() {
         
         status[dir] = 'ok';
       } catch (error) {
-        status[dir] = `error: ${error.message}`;
+        status[dir] = `error: ${error instanceof Error ? error.message : 'Unknown error'}`;
       }
     });
     
@@ -134,7 +134,7 @@ function checkUploadDirectories() {
   } catch (error) {
     return {
       status: 'error',
-      message: `Upload directory check error: ${error.message}`
+      message: `Upload directory check error: ${error instanceof Error ? error.message : 'Unknown error'}`
     };
   }
 }
@@ -152,7 +152,7 @@ function checkWebSocketService() {
   } catch (error) {
     return {
       status: 'error',
-      message: `WebSocket check error: ${error.message}`
+      message: `WebSocket check error: ${error instanceof Error ? error.message : 'Unknown error'}`
     };
   }
 }

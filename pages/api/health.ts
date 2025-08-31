@@ -103,7 +103,7 @@ function checkApiEndpoints() {
 function checkUploadDirectories() {
   try {
     const directories = ['uploads', 'secure-uploads', 'quarantine', 'logs'];
-    const status = {};
+    const status: Record<string, string> = {};
     
     directories.forEach(dir => {
       const dirPath = path.join(process.cwd(), dir);

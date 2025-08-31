@@ -222,12 +222,20 @@
         <div id="documents-content" class="tab-content">
             <div class="flex justify-between items-center mb-6">
                 <h2 class="text-2xl font-bold text-gray-900">Document Management</h2>
-                <button onclick="showNewDocumentModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center">
-                    <svg class="h-5 w-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
-                    </svg>
-                    New Document
-                </button>
+                <div class="flex space-x-3">
+                    <button onclick="showUploadModal()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md flex items-center">
+                        <svg class="h-5 w-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                        </svg>
+                        Upload Files
+                    </button>
+                    <button onclick="showNewDocumentModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center">
+                        <svg class="h-5 w-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                        </svg>
+                        New Document
+                    </button>
+                </div>
             </div>
 
             <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3" id="documents-grid">
@@ -334,6 +342,95 @@
         </div>
     </div>
 
+    <!-- File Upload Modal -->
+    <div id="upload-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden z-50">
+        <div class="flex items-center justify-center min-h-screen px-4">
+            <div class="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+                <div class="p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-bold text-gray-900">Upload Documents</h3>
+                        <button onclick="closeUploadModal()" class="text-gray-400 hover:text-gray-600">
+                            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Upload Methods -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <!-- File Upload -->
+                        <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-gray-400 transition-colors">
+                            <div id="file-drop-zone" class="cursor-pointer">
+                                <svg class="h-12 w-12 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                                </svg>
+                                <h4 class="text-lg font-medium text-gray-900 mb-2">Upload Files</h4>
+                                <p class="text-sm text-gray-500 mb-4">Drag & drop files here or click to browse</p>
+                                <input type="file" id="file-input" multiple accept=".pdf,.doc,.docx,.txt,.csv,.xlsx" class="hidden">
+                                <button onclick="document.getElementById('file-input').click()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md">
+                                    Choose Files
+                                </button>
+                                <p class="text-xs text-gray-400 mt-2">Supported: PDF, DOC, DOCX, TXT, CSV, XLSX</p>
+                            </div>
+                        </div>
+
+                        <!-- Data Import -->
+                        <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-gray-400 transition-colors">
+                            <svg class="h-12 w-12 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                            </svg>
+                            <h4 class="text-lg font-medium text-gray-900 mb-2">Import Data</h4>
+                            <p class="text-sm text-gray-500 mb-4">Import from external sources</p>
+                            <div class="space-y-2">
+                                <button onclick="importFromCloud()" class="w-full bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md text-sm">
+                                    Import from Cloud
+                                </button>
+                                <button onclick="importFromURL()" class="w-full bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-md text-sm">
+                                    Import from URL
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Uploaded Files List -->
+                    <div id="uploaded-files-section" class="hidden">
+                        <h4 class="text-lg font-medium text-gray-900 mb-4">Uploaded Files</h4>
+                        <div id="uploaded-files-list" class="space-y-3 mb-6">
+                            <!-- Uploaded files will appear here -->
+                        </div>
+                    </div>
+
+                    <!-- Upload Progress -->
+                    <div id="upload-progress-section" class="hidden mb-6">
+                        <h4 class="text-lg font-medium text-gray-900 mb-3">Processing Files</h4>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm text-gray-600">Analyzing documents...</span>
+                                <span id="progress-percentage" class="text-sm font-medium text-blue-600">0%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div id="progress-bar" class="bg-blue-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                            <div id="processing-steps" class="text-sm text-gray-500">
+                                <!-- Processing steps will be shown here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex justify-end space-x-3">
+                        <button onclick="closeUploadModal()" class="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50">
+                            Cancel
+                        </button>
+                        <button onclick="processUploadedFiles()" id="process-btn" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md disabled:opacity-50" disabled>
+                            Process Files
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Footer -->
     <footer class="bg-white border-t mt-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -399,6 +496,278 @@
         let currentEditMode = false;
         let currentTask = null;
         let taskRunning = false;
+        let uploadedFiles = [];
+        let processingFiles = false;
+
+        // File Upload Functions
+        function showUploadModal() {
+            document.getElementById('upload-modal').classList.remove('hidden');
+            setupFileUpload();
+        }
+
+        function closeUploadModal() {
+            document.getElementById('upload-modal').classList.add('hidden');
+            resetUploadModal();
+        }
+
+        function setupFileUpload() {
+            const fileInput = document.getElementById('file-input');
+            const dropZone = document.getElementById('file-drop-zone');
+
+            // File input change handler
+            fileInput.addEventListener('change', handleFileSelect);
+
+            // Drag and drop handlers
+            dropZone.addEventListener('dragover', handleDragOver);
+            dropZone.addEventListener('drop', handleFileDrop);
+            dropZone.addEventListener('dragleave', handleDragLeave);
+        }
+
+        function handleFileSelect(event) {
+            const files = Array.from(event.target.files);
+            processSelectedFiles(files);
+        }
+
+        function handleDragOver(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            event.currentTarget.classList.add('border-blue-400', 'bg-blue-50');
+        }
+
+        function handleDragLeave(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            event.currentTarget.classList.remove('border-blue-400', 'bg-blue-50');
+        }
+
+        function handleFileDrop(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            event.currentTarget.classList.remove('border-blue-400', 'bg-blue-50');
+            
+            const files = Array.from(event.dataTransfer.files);
+            processSelectedFiles(files);
+        }
+
+        function processSelectedFiles(files) {
+            const validFiles = files.filter(file => {
+                const validTypes = ['.pdf', '.doc', '.docx', '.txt', '.csv', '.xlsx'];
+                const extension = '.' + file.name.split('.').pop().toLowerCase();
+                return validTypes.includes(extension);
+            });
+
+            if (validFiles.length === 0) {
+                alert('Please select valid file types: PDF, DOC, DOCX, TXT, CSV, XLSX');
+                return;
+            }
+
+            uploadedFiles = [...uploadedFiles, ...validFiles];
+            displayUploadedFiles();
+            document.getElementById('process-btn').disabled = false;
+        }
+
+        function displayUploadedFiles() {
+            const container = document.getElementById('uploaded-files-list');
+            const section = document.getElementById('uploaded-files-section');
+            
+            container.innerHTML = '';
+            section.classList.remove('hidden');
+
+            uploadedFiles.forEach((file, index) => {
+                const fileElement = document.createElement('div');
+                fileElement.className = 'flex items-center justify-between p-3 bg-gray-50 rounded-lg';
+                
+                const fileIcon = getFileIcon(file.name);
+                const fileSize = formatFileSize(file.size);
+                
+                fileElement.innerHTML = `
+                    <div class="flex items-center">
+                        <div class="mr-3">${fileIcon}</div>
+                        <div>
+                            <div class="text-sm font-medium text-gray-900">${file.name}</div>
+                            <div class="text-xs text-gray-500">${fileSize}</div>
+                        </div>
+                    </div>
+                    <button onclick="removeUploadedFile(${index})" class="text-red-500 hover:text-red-700">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                `;
+                
+                container.appendChild(fileElement);
+            });
+        }
+
+        function getFileIcon(filename) {
+            const extension = filename.split('.').pop().toLowerCase();
+            const icons = {
+                'pdf': '<svg class="h-6 w-6 text-red-500" fill="currentColor" viewBox="0 0 20 20"><path d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm0 2h12v10H4V5z"/></svg>',
+                'doc': '<svg class="h-6 w-6 text-blue-500" fill="currentColor" viewBox="0 0 20 20"><path d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm0 2h12v10H4V5z"/></svg>',
+                'docx': '<svg class="h-6 w-6 text-blue-500" fill="currentColor" viewBox="0 0 20 20"><path d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm0 2h12v10H4V5z"/></svg>',
+                'txt': '<svg class="h-6 w-6 text-gray-500" fill="currentColor" viewBox="0 0 20 20"><path d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm0 2h12v10H4V5z"/></svg>',
+                'csv': '<svg class="h-6 w-6 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm0 2h12v10H4V5z"/></svg>',
+                'xlsx': '<svg class="h-6 w-6 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm0 2h12v10H4V5z"/></svg>'
+            };
+            return icons[extension] || icons['txt'];
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function removeUploadedFile(index) {
+            uploadedFiles.splice(index, 1);
+            displayUploadedFiles();
+            
+            if (uploadedFiles.length === 0) {
+                document.getElementById('uploaded-files-section').classList.add('hidden');
+                document.getElementById('process-btn').disabled = true;
+            }
+        }
+
+        function processUploadedFiles() {
+            if (processingFiles || uploadedFiles.length === 0) return;
+            
+            processingFiles = true;
+            document.getElementById('upload-progress-section').classList.remove('hidden');
+            document.getElementById('process-btn').disabled = true;
+            
+            simulateFileProcessing();
+        }
+
+        function simulateFileProcessing() {
+            const steps = [
+                'Uploading files...',
+                'Extracting text content...',
+                'Analyzing document structure...',
+                'Applying AI processing...',
+                'Generating metadata...',
+                'Creating document entries...'
+            ];
+            
+            let currentStep = 0;
+            const progressBar = document.getElementById('progress-bar');
+            const progressText = document.getElementById('progress-percentage');
+            const stepsContainer = document.getElementById('processing-steps');
+            
+            function processStep() {
+                if (currentStep >= steps.length) {
+                    // Processing complete
+                    addProcessedFilesToDocuments();
+                    showProcessingComplete();
+                    return;
+                }
+                
+                const progress = Math.round((currentStep / steps.length) * 100);
+                progressBar.style.width = progress + '%';
+                progressText.textContent = progress + '%';
+                stepsContainer.textContent = steps[currentStep];
+                
+                currentStep++;
+                setTimeout(processStep, 1500);
+            }
+            
+            processStep();
+        }
+
+        function addProcessedFilesToDocuments() {
+            uploadedFiles.forEach(file => {
+                const newDoc = {
+                    id: 'doc-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
+                    title: file.name.replace(/\.[^/.]+$/, ""), // Remove extension
+                    date: new Date().toISOString().split('T')[0],
+                    status: 'Processing',
+                    preview: `Uploaded document: ${file.name}. AI analysis in progress...`,
+                    source: 'uploaded',
+                    fileType: file.name.split('.').pop().toUpperCase(),
+                    fileSize: formatFileSize(file.size)
+                };
+                
+                mockDocuments.unshift(newDoc);
+            });
+            
+            loadDocuments();
+        }
+
+        function showProcessingComplete() {
+            const progressBar = document.getElementById('progress-bar');
+            const progressText = document.getElementById('progress-percentage');
+            const stepsContainer = document.getElementById('processing-steps');
+            
+            progressBar.style.width = '100%';
+            progressText.textContent = '100%';
+            stepsContainer.innerHTML = `
+                <div class="text-green-600 font-medium">
+                    ✅ Processing complete! ${uploadedFiles.length} document(s) added successfully.
+                </div>
+            `;
+            
+            setTimeout(() => {
+                closeUploadModal();
+                showSuccessNotification(`${uploadedFiles.length} files processed and added to your documents!`);
+            }, 2000);
+        }
+
+        function resetUploadModal() {
+            uploadedFiles = [];
+            processingFiles = false;
+            document.getElementById('uploaded-files-section').classList.add('hidden');
+            document.getElementById('upload-progress-section').classList.add('hidden');
+            document.getElementById('process-btn').disabled = true;
+            document.getElementById('file-input').value = '';
+        }
+
+        function importFromCloud() {
+            // Simulate cloud import
+            const cloudFiles = [
+                { name: 'Building Code Analysis 2024.pdf', size: 2480000 },
+                { name: 'Site Survey Report.docx', size: 1240000 },
+                { name: 'Material Specifications.xlsx', size: 890000 }
+            ];
+            
+            uploadedFiles = [...uploadedFiles, ...cloudFiles.map(f => new File([], f.name, { size: f.size }))];
+            displayUploadedFiles();
+            document.getElementById('process-btn').disabled = false;
+            
+            showSuccessNotification('3 files imported from cloud storage!');
+        }
+
+        function importFromURL() {
+            // Simulate URL import
+            const url = prompt('Enter document URL to import:');
+            if (url) {
+                const fileName = 'Imported_Document_' + Date.now() + '.pdf';
+                const fakeFile = new File([], fileName, { size: 1500000 });
+                
+                uploadedFiles = [...uploadedFiles, fakeFile];
+                displayUploadedFiles();
+                document.getElementById('process-btn').disabled = false;
+                
+                showSuccessNotification('Document imported from URL successfully!');
+            }
+        }
+
+        function showSuccessNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 flex items-center';
+            notification.innerHTML = `
+                <svg class="h-5 w-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                </svg>
+                ${message}
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 5000);
+        }
 
         // Initialize the app
         // 安全防护措施

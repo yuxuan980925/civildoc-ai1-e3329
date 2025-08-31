@@ -1,22 +1,11 @@
 {
-  "version": 2,
-  "routes": [
-    { "src": "^/demo$", "dest": "/public/demo.html" },
-    { "src": "^/partner$", "dest": "/public/partner-demo.html" },
-    { "src": "^/partner-demo$", "dest": "/public/partner-demo.html" },
-    { "src": "^/deploy$", "dest": "/public/deploy.html" },
-    { "src": "^/(.*)$", "dest": "/public/$1" },
-    { "src": "^/$", "dest": "/public/index.html" }
-  ],
-  "headers": [
-    {
-      "source": "/public/(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=3600"
-        }
-      ]
-    }
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/", "destination": "/public/index.html" },
+    { "source": "/demo", "destination": "/public/demo.html" },
+    { "source": "/partner", "destination": "/public/partner-demo.html" },
+    { "source": "/partner-demo", "destination": "/public/partner-demo.html" },
+    { "source": "/deploy", "destination": "/public/deploy.html" }
   ]
 }
